@@ -1,11 +1,17 @@
 {
   "name": "llm-skillbook",
-  "description": "Four code-review and delivery skills — feature-forge, multi-review, review-loop, review-team — for Claude Code and Codex.",
+  "description": "Code-review, feature-delivery and visual codebase onboarding skills for Claude Code and Codex.",
   "version": "0.1.0",
   "author": {
     "name": "mark-dingwall"
   },
   "skills": [
-    "."
+    "./feature-forge",
+    "./multi-review",
+    "./review-loop",
+    "./review-team",
+    "./technical-onboarding/codebase-to-proschi",
+    "./technical-onboarding/codebase-to-ua",
+    "./technical-onboarding/codebase-to-codeboarding"
   ]
 }

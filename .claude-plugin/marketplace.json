@@ -1,8 +1,13 @@
 {
   "name": "llm-skillbook",
-  "description": "Code-review and feature-delivery skills for Claude Code and Codex.",
-  "owner": { "name": "mark-dingwall" },
+  "description": "Code-review, feature-delivery and visual codebase onboarding skills for Claude Code and Codex.",
+  "owner": {
+    "name": "mark-dingwall"
+  },
   "plugins": [
-    { "name": "llm-skillbook", "source": "." }
+    {
+      "name": "llm-skillbook",
+      "source": "."
+    }
   ]
 }

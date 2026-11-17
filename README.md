@@ -1,6 +1,6 @@
 # llm-skillbook
 
-llm-skillbook packages code-review and feature-delivery workflows for Claude
+llm-skillbook packages code-review, feature-delivery and visual-onboarding workflows for Claude
 Code and OpenAI Codex. Choose the smallest workflow that matches the job:
 
 | Workflow | Use it for |
@@ -9,6 +9,7 @@ Code and OpenAI Codex. Choose the smallest workflow that matches the job:
 | [multi-review](multi-review/README.md) | Collecting parallel reviews from configured AI tools and assembling one report |
 | [review-loop](review-loop/README.md) | Running a fail-closed, ledger-backed review process through an external host/controller |
 | [review-team](review-team/README.md) | Getting a high-confidence, read-only review from independent workers |
+| [technical-onboarding](technical-onboarding/README.md) | Building source-reviewed Proschi, Understand Anything or CodeBoarding guides |
 
 Each component README explains its operating boundary and the useful next
 action. Start there before invoking a workflow.
@@ -40,7 +41,10 @@ both:
 ```bash
 python3 install.py all --target both
 python3 install.py review-team --target codex
+python3 install.py codebase-to-ua --target codex
 ```
+
+UA and CodeBoarding installs include their shared sibling `codebase-to-proschi`. Provision the shared helper’s Node/browser dependencies as described in the technical-onboarding README.
 
 Add `--dev` to link the workflow directory back to this checkout for
 edit-in-place development. Skill-directory installs refuse to replace a

@@ -9,3 +9,6 @@ review-loop/.sdd-history/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Local Node dependencies for the vendored onboarding helper
+node_modules/

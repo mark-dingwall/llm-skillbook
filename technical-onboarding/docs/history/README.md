@@ -17,3 +17,10 @@ The retained skills, runtime examples, tests and notices are the concrete delive
 - [add repeatable CLI compatibility verification](05-cli-maintenance.md).
 
 - [attest Codex probes using retained rollout evidence](06-rollout-verification.md).
+
+## Retained research and import record
+
+- [Original six-tool comparison](research/toolkit-report.md).
+- [Broader candidate discovery](research/additional-candidates.md).
+- [Repository import verification and limitations](import-verification.md).
+- [Snapshot provenance](provenance.json).
