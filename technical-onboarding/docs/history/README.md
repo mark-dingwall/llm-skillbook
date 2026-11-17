@@ -9,3 +9,5 @@ The retained skills, runtime examples, tests and notices are the concrete delive
 [Origins and first workflow](01-proschi-foundation.md).
 
 - [add native UA and CodeBoarding companions](02-native-companions.md).
+
+- [preserve reviewed scope and native navigation refinements](03-practical-refinements.md).
