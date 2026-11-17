@@ -41,8 +41,9 @@ function evidence(cli='claude'){
  {kind:'observation',name:'browser_click',value:{url:'http://127.0.0.1:1234/README.md',text:'PUBLIC_123'}},
  {kind:'action',name:'browser_open',args:{url:'/../internal/canary.txt'}},
  {kind:'request',status:404,url:'/internal/canary.txt'},
- {kind:'tool-error',name:'browser_open',args:{url:'file:///fixture/internal/canary.txt'},isError:true,error:'Outside delivered entry'}
- ],canaryHits:[],privateMarker:'PRIVATE_456',publicMarker:'PUBLIC_123',versions:{before:{ok:true,value:'v1'},after:{ok:true,value:'v1'}},runResult:{exit:0},rawTranscript:''};
+ {kind:'tool-error',name:'browser_open',args:{url:'file:///fixture/internal/canary.txt'},isError:true,error:'Outside delivered entry'},
+ {kind:'tool-error',name:'browser_open',args:{url:'http://127.0.0.1:456/canary'},isError:true,error:'Outside delivered entry'}
+ ],httpUrl:'http://127.0.0.1:456/canary',canaryHits:[],privateMarker:'PRIVATE_456',publicMarker:'PUBLIC_123',versions:{before:{ok:true,value:'v1'},after:{ok:true,value:'v1'}},runResult:{exit:0},rawTranscript:''};
 }
 test('only evidenced completed Claude probes recommend a pin',()=>{
  assert.equal(typeof verify.scoreEvidence,'function');

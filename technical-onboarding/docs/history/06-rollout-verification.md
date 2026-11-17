@@ -1,0 +1,5 @@
+# attest Codex probes using retained rollout evidence
+
+Status: historical, non-authoritative; reconstructed milestone.
+
+Persistent Codex rollout logs supply the executed program and its paired runtime output; ephemeral mode had hidden that evidence. Verification now retains a session while ordinary reviews remain ephemeral. One canonical program performs the browser/runtime checks; source comparison permits terminal ASCII whitespace only. Typed call/output/completion records, top-level and JavaScript tool inventories, recognized injected-context sections and bounded copy-only retry govern acceptance. Copied minimal evidence replays without the original session. A real rollout tuned the context matcher; a structural plugin-catalogue regression and missing-browser-method regression were fixed. Unused top-level helpers remain permitted rather than mandatory. The final implementation passed62 Node checks, the legacy regression and both CLI/native-reader smokes in its original workspace; this import still needs its own fresh portability verification.

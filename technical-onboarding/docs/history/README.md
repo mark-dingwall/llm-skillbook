@@ -15,3 +15,5 @@ The retained skills, runtime examples, tests and notices are the concrete delive
 - [enforce public delivery and browser-only reader launches](04-public-private-delivery.md).
 
 - [add repeatable CLI compatibility verification](05-cli-maintenance.md).
+
+- [attest Codex probes using retained rollout evidence](06-rollout-verification.md).

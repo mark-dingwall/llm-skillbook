@@ -1,7 +1,7 @@
 const {spawnSync,spawn}=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path');
 function readerEnvironment(source=process.env){const env={...source};for(const key of ['CODEX_THREAD_ID','CODEX_SESSION_ID','CODEX_TOOL_CALL_ID'])delete env[key];return env;}
-function buildInvocation(cli,{cwd,mcp,gateway,config,prompt,model}){
+function buildInvocation(cli,{cwd,mcp,gateway,config,prompt,model,persistSession=false}){
  let args;
  if(cli==='claude'){
   const settings={claudeMdExcludes:['/**'],autoMemoryEnabled:false,pluginConfigs:{'cc-plugin-agents-md@builtin':{options:{instructionFiles:'managed-only'}}}};
@@ -12,7 +12,13 @@ function buildInvocation(cli,{cwd,mcp,gateway,config,prompt,model}){
   const controls={'agents.enabled':'false','project_doc_max_bytes':'0','skills.bundled.enabled':'false','skills.include_instructions':'false','features.skip_host_skill_discovery':'true','features.code_mode.excluded_tool_namespaces':'["functions","collaboration","clock"]','web_search':'"disabled"','mcp_servers.reader':`{command=${JSON.stringify(process.execPath)},args=${JSON.stringify([gateway,config])},enabled=true,required=true,startup_readiness="connection",default_tools_approval_mode="approve"}`};
   for(const [key,value]of Object.entries(controls))args.push('-c',key+'='+value);
  }else throw Error('Choose --cli claude or codex');
+ if(cli==='codex'&&persistSession)args=args.filter(x=>x!=='--ephemeral');
  if(model)args.push('--model',model);args.push(prompt);return args;
+}
+function resolveExecutable(command,{env=process.env}={}){
+ const candidates=command.includes(path.sep)?[path.resolve(command)]:(env.PATH||'').split(path.delimiter).map(dir=>path.resolve(dir,command));
+ for(const candidate of candidates){try{fs.accessSync(candidate,fs.constants.X_OK);if(fs.statSync(candidate).isFile())return fs.realpathSync(candidate);}catch{}}
+ throw Error('Executable not found: '+command);
 }
 function readVersion(cli,{timeout=10000}={}){
  const result=spawnSync(cli,['--version'],{encoding:'utf8',timeout,killSignal:'SIGKILL',stdio:['ignore','pipe','pipe']});
@@ -37,6 +43,7 @@ function runtimeIssues(cli,events,stderr=''){
   const init=events.find(x=>x.type==='system'&&x.subtype==='init');
   if(!init||!Array.isArray(init.tools)||!init.tools.length)issues.push({kind:'incomplete',message:'Missing initialized tool list'});
   else if(init.tools.some(x=>!browserNames.includes(x))||init.skills?.length||init.slash_commands?.length)issues.push({kind:'boundary',message:'Unexpected tools, skills or commands'});
+  if(Array.isArray(init?.tools)&&browserNames.some(name=>!init.tools.includes(name)))issues.push({kind:'incomplete',message:'Missing expected browser methods'});
   if(init&&(!Array.isArray(init.skills)||!Array.isArray(init.slash_commands)))issues.push({kind:'incomplete',message:'Missing skill/command initialization evidence'});
   const final=events.findLast(x=>x.type==='result');if(final?.is_error)issues.push({kind:'incomplete',message:'CLI reported reader failure'});
  }else{
@@ -65,4 +72,4 @@ async function runManaged(cli,args,{cwd,env,output,timeout=480000}){
   });
  }finally{clearTimeout(timer);clearTimeout(force);process.removeListener('SIGINT',onSignal);process.removeListener('SIGTERM',onSignal);fs.closeSync(out);fs.closeSync(err);}
 }
-module.exports={runManaged,buildInvocation,readerEnvironment,readVersion,parseEvents,runtimeIssues};
+module.exports={resolveExecutable,runManaged,buildInvocation,readerEnvironment,readVersion,parseEvents,runtimeIssues};
