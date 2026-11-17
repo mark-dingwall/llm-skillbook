@@ -1,0 +1,35 @@
+title "Markbench: placement and types"
+caller "HTTP caller"
+group code "Python code: logical group" {
+  api     "Placement adapter"
+  bank    "Bank"
+  history "History"
+  events  "Events.pending"
+}
+db "Supplied DB handle"
+group models "Type declarations only" {
+  batch "MarkBatch"
+  point "Point"
+  batch -> point : import type; no runtime call
+}
+outcome "Start here" [Text Note] "Three marks requested; two credits. First two saved; third skipped. Bank returns integer 2. HTTP 201 has no response body."
+limits  "Boundaries" [Text Note] "Bank and Events are process memory. History commits via a supplied DB. No shared debit/DB transaction. Pending append is not external delivery. No API use of TS types is proved."
+caller  -> api     : POST /marks
+api     -> bank    : take
+api     -> history : append
+history -> db      : save and commit
+api     -> events  : synchronous publish
+usecase "Three marks, two credits" {
+  caller   -> api     : POST /marks Source-based illustration: two accepted, third unplaced.
+  api      -> bank    : take 3
+  bank    --> api     : 2
+  api      -> history : append first two marks
+  history  -> db      : save first two marks
+  db      --> history
+  history  -> db      : commit
+  db      --> history
+  history --> api
+  api      -> events  : publish marks with first two points
+  events  --> api
+  api     --> caller  : 201
+}

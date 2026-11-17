@@ -7,3 +7,5 @@ The broad progression is: source/tool research → reviewed Proschi workflow →
 The retained skills, runtime examples, tests and notices are the concrete deliverables. Raw transcripts, credentials, installed dependencies and target repositories are intentionally outside this import. Historical test totals describe recorded experiments, not fresh verification of these reconstructed commits.
 
 [Origins and first workflow](01-proschi-foundation.md).
+
+- [add native UA and CodeBoarding companions](02-native-companions.md).

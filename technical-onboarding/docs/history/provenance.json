@@ -9,6 +9,22 @@
         "references/model-and-review.md": "ec0c06b057cdc12779ec4c4e4608f06aa20ca7010923759ab74a2a3febdd0e8a",
         "agents/openai.yaml": "9584a4111cc2fe48d6bcc1449b5954defe690cebd29d52429ea4a5e7809c5e01"
       }
+    },
+    {
+      "stage": 2,
+      "source_snapshot": "trials/visual-onboarding-skill-refinements/20261114T090401Z/baseline",
+      "files": {
+        "codebase-to-proschi/SKILL.md": "cb0c2c126bd3f04f37260eb50bb5c12db97057e2058c9d94c79641afb429ced7",
+        "codebase-to-proschi/references/native-proschi.md": "afdf2f30740fccd3ca2a985704d91df2d92b76a9e1a75ac139914771c55073c3",
+        "codebase-to-proschi/references/model-and-review.md": "24d7f2e59e8c0293718e27b7b9779c17a8c890233176f3a5dac90e9da661ba9b",
+        "codebase-to-proschi/examples/quota-placement.proschi": "180f2bcf6fceeb9fc0ccfe5ec7eb1707a035fdd2c1c6dbe4b357e5f63a9fe403",
+        "codebase-to-proschi/agents/openai.yaml": "9584a4111cc2fe48d6bcc1449b5954defe690cebd29d52429ea4a5e7809c5e01",
+        "codebase-to-ua/SKILL.md": "bcc11331fd40a5594e6b8f056ca921c3641f611f6a9aaee8bee616fe26f95b32",
+        "codebase-to-ua/references/native-contracts.md": "44567ec53825ab7d2fd0e6f8e8f6145c0d02c39942a4029b666acc6b18f7f471",
+        "codebase-to-codeboarding/SKILL.md": "fa5513b26f48903cec3be0a068446f3b7a340cd30d20751fce6bbb51088cfaea",
+        "codebase-to-codeboarding/references/native-contracts.md": "01de57196b6d883ba567baa3e8039fdc15a1d2f62ccffc2ae679ca1ae2f9f408",
+        "codebase-to-codeboarding/examples/nested_import.py": "ad5eae57ee7da13f17e220a68df67a5e2e938530220fc3afe0154002ed043674"
+      }
     }
   ]
 }
