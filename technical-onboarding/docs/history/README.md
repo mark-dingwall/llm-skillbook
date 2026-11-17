@@ -13,3 +13,5 @@ The retained skills, runtime examples, tests and notices are the concrete delive
 - [preserve reviewed scope and native navigation refinements](03-practical-refinements.md).
 
 - [enforce public delivery and browser-only reader launches](04-public-private-delivery.md).
+
+- [add repeatable CLI compatibility verification](05-cli-maintenance.md).

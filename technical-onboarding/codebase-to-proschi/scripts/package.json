@@ -3,5 +3,8 @@
   "dependencies": {
     "playwright": "1.64.1",
     "parse5": "7.3.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
   }
 }
