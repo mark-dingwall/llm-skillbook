@@ -1,0 +1,9 @@
+# Reconstructed development history
+
+Status: historical, non-authoritative. These records summarize work developed in a separate workspace during November 2026. The import commits are made now; they are not the original development commits, and are not backdated. Intermediate commits preserve surviving milestones and may predate repository installer integration.
+
+The broad progression is: source/tool research → reviewed Proschi workflow → UA/CodeBoarding companions → practical refinements → deterministic public/private delivery → CLI maintenance → rollout-backed execution evidence.
+
+The retained skills, runtime examples, tests and notices are the concrete deliverables. Raw transcripts, credentials, installed dependencies and target repositories are intentionally outside this import. Historical test totals describe recorded experiments, not fresh verification of these reconstructed commits.
+
+[Origins and first workflow](01-proschi-foundation.md).

@@ -1,0 +1,14 @@
+{
+  "reconstruction": true,
+  "stages": [
+    {
+      "stage": 1,
+      "source_snapshot": "trials/proschi-skill-refinement-20261113T163716Z/baseline/codebase-to-proschi",
+      "files": {
+        "SKILL.md": "28ef1dadc14c67c86f5b532b2112f235057424189303fe805cf458a0d5585d1f",
+        "references/model-and-review.md": "ec0c06b057cdc12779ec4c4e4608f06aa20ca7010923759ab74a2a3febdd0e8a",
+        "agents/openai.yaml": "9584a4111cc2fe48d6bcc1449b5954defe690cebd29d52429ea4a5e7809c5e01"
+      }
+    }
+  ]
+}
