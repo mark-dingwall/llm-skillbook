@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Enforced in builds; inert under `npm run dev` (see .env.production). Styles allow 'unsafe-inline' because CodeMirror
+         inserts <style> elements at runtime and a nonce needs per-response headers, which GitHub Pages cannot send; scripts
+         stay 'self' only. frame-ancestors cannot be set from a meta tag. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FFF8E7" />
+    <!-- Applies the saved or system theme before first paint. -->
+    <script src="../theme-init.js"></script>
+    <link rel="icon" href="../favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture diagram editor: diagrams as code · Proschi</title>
+    <meta name="description" content="Free online architecture diagram editor: write services, databases and queues as text and get the diagram, animated request flows, and load, latency and cost checks. Runs in your browser." />
+    <link rel="canonical" href="https://proschi.app/app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Proschi" />
+    <meta property="og:title" content="Proschi editor: architecture diagrams as code" />
+    <meta property="og:description" content="Free online architecture diagram editor: write services, databases and queues as text and get the diagram, animated request flows, and load, latency and cost checks. Runs in your browser." />
+    <meta property="og:url" content="https://proschi.app/app/" />
+    <meta property="og:image" content="https://proschi.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="../assets/app-DfMQaCk5.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COiEfhsA.js">
+    <link rel="modulepreload" crossorigin href="../assets/createLucideIcon-BNeA9cPo.js">
+    <link rel="modulepreload" crossorigin href="../assets/react-dom-BweS-Cq7.js">
+    <link rel="modulepreload" crossorigin href="../assets/kinds-BcOlmgM3.js">
+    <link rel="modulepreload" crossorigin href="../assets/resolve-CVcUgwqx.js">
+    <link rel="modulepreload" crossorigin href="../assets/palette-DT6685q3.js">
+    <link rel="modulepreload" crossorigin href="../assets/parser-D25h8xTn.js">
+    <link rel="modulepreload" crossorigin href="../assets/imports-iu0uZJPS.js">
+    <link rel="modulepreload" crossorigin href="../assets/toCanvas-DwwOIhwY.js">
+    <link rel="modulepreload" crossorigin href="../assets/sanitize-Dz-RlqiO.js">
+    <link rel="modulepreload" crossorigin href="../assets/UseCasePlayback-CCNef_FD.js">
+    <link rel="modulepreload" crossorigin href="../assets/dialogs-CAhS1Xyf.js">
+    <link rel="modulepreload" crossorigin href="../assets/featureState-CITH8scV.js">
+    <link rel="modulepreload" crossorigin href="../assets/UpgradeHint-Ysu5FcdU.js">
+    <link rel="stylesheet" crossorigin href="../assets/UseCasePlayback-CJHvSZrZ.css">
+    <link rel="stylesheet" crossorigin href="../assets/dialogs-vH6Db-my.css">
+    <link rel="stylesheet" crossorigin href="../assets/app-DMG_2RDk.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

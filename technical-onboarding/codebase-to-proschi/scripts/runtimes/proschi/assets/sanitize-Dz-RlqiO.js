@@ -1,0 +1,1 @@
+var e=new Set([`__proto__`,`constructor`,`prototype`]),t=e=>!!e&&typeof e==`object`&&!Array.isArray(e),n=t=>!e.has(t);function r(e){if(!t(e))return;let r={},i=0;for(let[t,a]of Object.entries(e))typeof a!=`string`||!t||t.length>512||!n(t)||(r[t]=a,i++);return i?r:void 0}export{t as n,n as r,r as t};

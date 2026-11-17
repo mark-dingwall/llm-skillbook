@@ -11,3 +11,5 @@ The retained skills, runtime examples, tests and notices are the concrete delive
 - [add native UA and CodeBoarding companions](02-native-companions.md).
 
 - [preserve reviewed scope and native navigation refinements](03-practical-refinements.md).
+
+- [enforce public delivery and browser-only reader launches](04-public-private-delivery.md).

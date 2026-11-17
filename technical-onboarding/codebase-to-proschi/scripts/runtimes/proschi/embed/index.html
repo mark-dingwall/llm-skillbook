@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Enforced in builds; inert under `npm run dev` (see .env.production). Styles allow 'unsafe-inline' only because the
+         diagram (React Flow) sets inline styles; scripts stay 'self' only. frame-ancestors cannot be set from a meta tag:
+         public/_headers lets any site frame this page, and only this page. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <!-- ?theme=light or dark, else the system's; before first paint. -->
+    <script src="../embed-theme.js"></script>
+    <link rel="icon" href="../favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Proschi diagram</title>
+    <script type="module" crossorigin src="../assets/embed-BeOwMDhJ.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COiEfhsA.js">
+    <link rel="modulepreload" crossorigin href="../assets/createLucideIcon-BNeA9cPo.js">
+    <link rel="modulepreload" crossorigin href="../assets/react-dom-BweS-Cq7.js">
+    <link rel="modulepreload" crossorigin href="../assets/kinds-BcOlmgM3.js">
+    <link rel="modulepreload" crossorigin href="../assets/resolve-CVcUgwqx.js">
+    <link rel="modulepreload" crossorigin href="../assets/palette-DT6685q3.js">
+    <link rel="modulepreload" crossorigin href="../assets/parser-D25h8xTn.js">
+    <link rel="modulepreload" crossorigin href="../assets/imports-iu0uZJPS.js">
+    <link rel="modulepreload" crossorigin href="../assets/toCanvas-DwwOIhwY.js">
+    <link rel="modulepreload" crossorigin href="../assets/sanitize-Dz-RlqiO.js">
+    <link rel="modulepreload" crossorigin href="../assets/UseCasePlayback-CCNef_FD.js">
+    <link rel="modulepreload" crossorigin href="../assets/DiagramCanvas-BVrAkI1o.js">
+    <link rel="stylesheet" crossorigin href="../assets/UseCasePlayback-CJHvSZrZ.css">
+    <link rel="stylesheet" crossorigin href="../assets/embed-Bxe_7zb7.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript><p>This embedded Proschi diagram needs JavaScript.</p></noscript>
+  </body>
+</html>

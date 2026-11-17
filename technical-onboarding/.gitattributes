@@ -1,0 +1,3 @@
+# Preserve hash-pinned third-party builds byte for byte, including upstream whitespace.
+codebase-to-proschi/scripts/runtimes/** -whitespace linguist-vendored
+codebase-to-proschi/scripts/codeboarding-assets/** -whitespace linguist-vendored
