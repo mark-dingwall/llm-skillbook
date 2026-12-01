@@ -1,6 +1,6 @@
 # Advisory CLI versions and preferred model families
 
-Status: approved; implementation in progress. This record describes intended work; live scripts and fresh checks determine behavior.
+Status: implemented. This record describes intended work; live scripts and fresh checks determine behavior.
 
 CLI version familiarity and model family become advisories only. Required artifact, isolation, capability and execution-evidence checks retain their existing failure semantics. Bundled viewer inventories stay hash-pinned.
 
@@ -10,3 +10,7 @@ CLI version familiarity and model family become advisories only. Required artifa
 4. One bounded independent final review against these requirements; fix confirmed defects and backlog optional hardening. Update existing PR #10. No merge and no further plan-review loop.
 
 `pinEligible` remains a legacy alias for required-check success. `proposedPin`, if present, is an optional identifiable version baseline, not permission to widen policy. Ordinary review claims only its own checks. Model detection reads no credentials/configs, changes no environment homes and makes no provider queries.
+
+## Completion evidence
+
+The implementation passed 75 combined packaged/delivery Node tests and 43 root tests. One bounded independent final review found no confirmed defects. Synthetic Claude 2.1.333 verification passed with claude-opus-5-5. Codex 0.172.0 reported gpt-6.2-sol but failed the retained capability/evidence gate (unexpected functions.send_message_to_user_async; no canonical probe execution). This known limit is recorded in the component backlog; its allowlist was not widened. No installations, credentials, raw sessions or last-verified baselines were changed. The Codex verifier retained its normal CLI session as documented.

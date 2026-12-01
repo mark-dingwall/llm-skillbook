@@ -70,3 +70,8 @@ test('optional version observations cannot invalidate a session matched by threa
  delete r[0].payload.cli_version;assert.deepEqual(inspect(r,{...expected,version:null}).issues,[]);
  r[0].payload.cwd='/different';assert.ok(inspect(r).issues.some(x=>x.code==='session-metadata'));
 });
+test('only optional model provenance is copied from turn contexts without account or instructions',()=>{
+ const r=records();r.splice(4,0,row('turn_context',{model:'gpt-6.1-sol',cwd:'/fixture/empty-cwd',instructions:'DO_NOT_COPY_MODEL_CONTEXT',account_id:'DO_NOT_COPY'}));
+ const result=inspect(r);assert.deepEqual(result.issues,[]);assert.deepEqual(result.evidence.models,[{line:5,model:'gpt-6.1-sol'}]);assert.ok(!JSON.stringify(result.evidence).includes('DO_NOT_COPY'));
+ r[4].payload.model={bad:true};assert.deepEqual(inspect(r).issues,[]);assert.deepEqual(inspect(r).evidence.models,[]);
+});

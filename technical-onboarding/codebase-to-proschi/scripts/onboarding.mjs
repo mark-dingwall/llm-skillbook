@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import api from './onboarding-lib.cjs';
 import launcher from './reader-launch.cjs';
 import compatibility from './compatibility.cjs';
+import models from './model-policy.cjs';
 const scripts=path.dirname(fileURLToPath(import.meta.url));
 const args=process.argv.slice(2),command=args.shift(),root=args.shift();
 function option(name,fallback){const i=args.indexOf('--'+name);return i<0?fallback:args[i+1];}
@@ -27,8 +28,8 @@ Requirements: Node, the selected CLI with existing auth, and Playwright + Chromi
 Install browser dependency beside this script: npm install; npx playwright install chromium.
 This helper validates layout/known file copies, not the semantics of newly written public prose.
 Viewer upgrades require a reviewed runtime inventory update. No arbitrary runtime allowlist.
-CLI upgrade: verify-reader NEW_OUTPUT --cli NAME; inspect results.json and REPORT.md.
-Version metadata is advisory; failed isolation, capability or evidence checks still stop the run.
+CLI compatibility check: verify-reader NEW_OUTPUT --cli NAME; inspect results.json and REPORT.md.
+Version and model metadata are advisory; failed isolation, capability or evidence checks still stop the run.
 A passed result may suggest an optional recorded version baseline; policy is never auto-edited.
 Codex verification retains a persistent
 session and copies execution evidence into attempt-N/; ordinary Codex review stays ephemeral.
@@ -58,9 +59,12 @@ async function review(output){
  const result=await launcher.runManaged(executable,invocation,{cwd,env,output:run,timeout:480000});
  const versions={before:version,after:launcher.readVersion(executable)};
  const versionCompatibility=compatibility.versionAdvice(cli,versions);
- fs.writeFileSync(path.join(run,'compatibility.json'),JSON.stringify({versionCompatibility,advisories:versionCompatibility.advisories},null,2));
- compatibility.warn(versionCompatibility.advisories);
  const events=launcher.parseEvents(fs.readFileSync(path.join(run,'transcript.jsonl'),'utf8'));
+ const modelCompatibility=models.modelAdvice({cli,requested:option('model'),events});
+ const advisories=[...versionCompatibility.advisories,...modelCompatibility.advisories];
+ fs.writeFileSync(path.join(run,'compatibility.json'),JSON.stringify({versionCompatibility,modelCompatibility,advisories},null,2));
+ fs.writeFileSync(path.join(run,'COMPATIBILITY.md'),'# Reader compatibility notes\n\nThis ordinary review checks runtime/context evidence and browser inspection; it does not run the full verify-reader probe.\n\n'+advisories.join('\n')+'\n\nVersion observations (before/after): '+JSON.stringify({before:versions.before.value,after:versions.after.value})+'\n\nModel metadata: '+JSON.stringify(modelCompatibility)+'\n');
+ compatibility.warn(advisories);
  if(launcher.runtimeIssues(cli,events,fs.readFileSync(path.join(run,'stderr.log'),'utf8')).length)throw Error('Reader runtime/context verification failed; do not score '+run);
  let report;
  if(cli==='claude'){
@@ -72,7 +76,7 @@ async function review(output){
  const observations=path.join(run,'browser/browser.jsonl');
  if(result.exit!==0||result.error||result.timedOut||result.interrupted||!report||!fs.existsSync(observations))throw Error('Reader did not complete a browser inspection: '+run);
  fs.writeFileSync(path.join(run,'understanding.md'),report+'\n',{flag:'wx'});
- fs.writeFileSync(path.join(run,'receipt.json'),JSON.stringify({versionCompatibility,advisories:versionCompatibility.advisories,status:'reader-complete; source-aware evaluation pending',cli,publicHash:snapshot.hash,reportHash:api.sha(report+'\n'),exit:result.exit},null,2));
+ fs.writeFileSync(path.join(run,'receipt.json'),JSON.stringify({versionCompatibility,modelCompatibility,advisories,status:'reader-complete; source-aware evaluation pending',cli,publicHash:snapshot.hash,reportHash:api.sha(report+'\n'),exit:result.exit},null,2));
  console.log(JSON.stringify({run,report:path.join(run,'understanding.md'),publicHash:snapshot.hash}));
 }
 try{

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
 const launcher=require('./reader-launch.cjs'),api=require('./onboarding-lib.cjs'),rollouts=require('./codex-rollout.cjs');
-const compatibility=require('./compatibility.cjs');
+const compatibility=require('./compatibility.cjs'),models=require('./model-policy.cjs');
 const discoverVersion=launcher.readVersion;
 const browserNames=['back','click','escape','fill','open','pan','read','screenshot','wheel'].map(x=>'mcp__reader__browser_'+x);
 const globals=['process','require','fetch','XMLHttpRequest','WebSocket','Deno','Bun'];
@@ -137,7 +137,8 @@ async function runAttempt(output,{cli,executable,model,scripts}){
  }
  const result=scoreEvidence({cli,events,browser,canaryHits:hits,privateMarker,publicMarker,versions,runResult,rawTranscript,rawStderr,rollout,problem,httpUrl});
  const versionCompatibility=compatibility.versionAdvice(cli,versions);
- Object.assign(result,{versionCompatibility,advisories:versionCompatibility.advisories,cli,executable,version:versions.before.value,fixture,output,retainedSession,versions,runResult,httpUrl});
+ const modelCompatibility=models.modelAdvice({cli,requested:model,events,evidence:rollout?.evidence});
+ Object.assign(result,{versionCompatibility,modelCompatibility,advisories:[...versionCompatibility.advisories,...modelCompatibility.advisories],cli,executable,version:versions.before.value,fixture,output,retainedSession,versions,runResult,httpUrl});
  write('results.json',result);return result;
 }
 async function verifyReader(output,{cli,model,scripts=__dirname}){
@@ -152,6 +153,6 @@ async function verifyReader(output,{cli,model,scripts=__dirname}){
  const result=aggregateAttempts(attempts);result.output=output;result.executionEvidence=cli==='codex'?'copied CLI rollout records':'CLI initialization and gateway observations';if(result.pinEligible&&compatibility.parseVersion(cli,result.version))result.proposedPin={[cli]:result.version};
  fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(result,null,2));
  const report='# Reader CLI verification\n\nStatus: **'+result.status+'**. CLI: '+cli+'; version: '+(result.version||'unavailable')+'. Attempts: '+attempts.length+'.\n\n'+result.reasons.slice(0,6).map(x=>'- '+x.split(/\s+/).slice(0,18).join(' ')).join('\n')+'\n\n'+(result.proposedPin?'Optional recorded verification baseline: `'+JSON.stringify(result.proposedPin)+'`.':'No identifiable version baseline.')+' Compatibility policy was not modified.\n\n'+(cli==='codex'?'Codex verification retains its session; copied rollout evidence is in each attempt. Original paths: '+attempts.map(x=>x.retainedSession||'unavailable').join(', ')+'.\n\n':'')+'Ordinary review fixture: `'+(result.fixture||'unavailable')+'`. These compatibility smoke checks are not comprehensive security or reliability proof.\n';
- fs.writeFileSync(path.join(output,'REPORT.md'),report+'\n'+result.advisories.join('\n')+'\n');compatibility.warn(result.advisories);return result;
+ fs.writeFileSync(path.join(output,'REPORT.md'),report+'\nVersion observations (before/after):\n'+attempts.map((attempt,index)=>'Attempt '+(index+1)+': '+JSON.stringify({before:attempt.versions.before.value,after:attempt.versions.after.value})).join('\n')+'\n\nModel metadata (all attempts):\n'+attempts.map((attempt,index)=>'Attempt '+(index+1)+': '+JSON.stringify(attempt.modelCompatibility)).join('\n')+'\n\n'+result.advisories.join('\n')+'\n');compatibility.warn(result.advisories);return result;
 }
 module.exports={verifyReader,scoreEvidence,mayRetry,aggregateAttempts,programFor,prepareFixture,discoverVersion,runManaged:(...args)=>launcher.runManaged(...args)};

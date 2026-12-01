@@ -26,13 +26,15 @@ function contextFindings(text,skillNames){
 }
 function collectEvidence(text,{prompt,skillNames=[]}){
  const rows=text.split('\n').filter((line,index,all)=>line.trim()||index<all.length-1).map((line,index)=>({line:index+1,record:JSON.parse(line)}));
- const evidence={format:1,sessions:[],catalogues:[],calls:[],outputs:[],completions:[],contextFindings:[],openingMessages:0};
+ const evidence={format:1,sessions:[],catalogues:[],calls:[],outputs:[],completions:[],models:[],contextFindings:[],openingMessages:0};
  let beforeCall=true;
  for(const {line,record:r}of rows){
   if(!r||typeof r!=='object'||!r.payload||typeof r.payload!=='object')throw Error('Malformed rollout record');
   const p=r.payload;
   if(r.type==='session_meta'){
    evidence.sessions.push({line,id:p.id,cwd:p.cwd,cli_version:p.cli_version,timestamp:p.timestamp,originator:p.originator});
+  }else if(r.type==='turn_context'){
+   if(require('./model-policy.cjs').modelId(p.model))evidence.models.push({line,model:p.model});
   }else if(r.type==='response_item'){
    if(p.type==='additional_tools')evidence.catalogues.push({line,names:flattenTools(p.tools)});
    else if(['custom_tool_call','function_call'].includes(p.type)){

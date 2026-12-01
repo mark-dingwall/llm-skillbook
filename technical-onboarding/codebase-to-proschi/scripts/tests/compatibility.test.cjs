@@ -18,3 +18,15 @@ test('stable versions use numeric minimum and major boundaries, retaining raw ob
  const changed=api.versionAdvice('claude',{before:{ok:true,value:'2.1.325 (Claude Code)'},after:{ok:true,value:'2.1.326 (Claude Code)'}});
  assert.match(changed.advisories.join(' '),/changed/);
 });
+test('one parent warning consolidates version and model notes across retry attempts',()=>{
+ const {aggregateAttempts,mayRetry}=require('../verify-reader.cjs');
+ const result=aggregateAttempts([
+ {status:'incomplete',pinEligible:false,issues:[{code:'program-mismatch'}],advisories:['Model note: earlier luna','Version compatibility: unknown']},
+ {status:'passed',pinEligible:true,issues:[],advisories:['Version compatibility: unknown']}
+ ]);
+ assert.equal(result.status,'passed');assert.deepEqual(result.advisories,['Model note: earlier luna','Version compatibility: unknown']);
+ assert.equal(mayRetry({...result,status:'incomplete',issues:[{code:'program-mismatch'}]},0),true);
+ const {spawnSync}=require('node:child_process');
+ const run=spawnSync(process.execPath,['-e','require('+JSON.stringify(file)+').warn('+JSON.stringify(result.advisories)+')'],{encoding:'utf8'});
+ assert.equal(run.status,0);assert.equal((run.stderr.match(/Compatibility notes:/g)||[]).length,1);assert.equal((run.stderr.match(/earlier luna/g)||[]).length,1);
+});
