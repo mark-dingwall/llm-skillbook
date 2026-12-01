@@ -1,0 +1,1 @@
+var e=`../docs/language/`,t=`../docs/`,n=`../docs/model/`;export{e as n,n as r,t};

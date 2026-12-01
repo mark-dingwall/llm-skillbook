@@ -1,0 +1,15 @@
+title "Folio document imports"
+intake "Intake"
+queue "Pending queue"
+seen "Seen IDs"
+worker "Synchronous drain"
+ledger "Receipt ledger"
+file "JSON-lines file"
+start "Start here" [Text Note] "Intake accepts a valid ID into a process-local queue. Acceptance is not completion. The synchronous drain writes a receipt to a file."
+state "State and restart" [Text Note] "Pending jobs and seen IDs are process memory. Receipt lines survive restart in a file. Seen IDs are not rebuilt from receipts; a repeated ID after restart can be imported again."
+failure "Write failure" [Text Note] "Drain removes the queued job before writing. A write failure loses that queued job and retains its seen ID. No automatic retry or requeue is implemented. File crash durability and concurrent writers are unspecified."
+intake -> seen : check and remember ID
+intake -> queue : enqueue accepted record
+worker -> queue : remove next record
+worker -> ledger : append receipt
+ledger -> file : append JSON line

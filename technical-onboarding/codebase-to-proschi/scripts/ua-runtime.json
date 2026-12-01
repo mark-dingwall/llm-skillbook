@@ -1,0 +1,28 @@
+{
+  "identity": "UA 2.9.8 native source build; local/system fonts; ES2022 type-library override",
+  "files": {
+    "bin/dist/staleness.js": "f822ddbe89c609bd06df1f27d0ecc49f9a2452bd8d91718995745a3ae217fe82",
+    "bin/viewer.mjs": "2bed84b8b5664c8921a6eaf475686ac803a4a566945de87691ef5f2714f990d9",
+    "dist/assets/CodeViewer-BUntvDTp.js": "3c19156871906c2d4cb8d83e753f405b8c79f58c552529f65d5bbb9d33421513",
+    "dist/assets/KeyboardShortcutsHelp-DAFs2o1X.js": "01b3d4441727f76ca01ded091ff7a5b41c9de150cdbd4e2fc3c0de88518c8520",
+    "dist/assets/LearnPanel-AlOm2RJ1.js": "12d2edab9b880fe6ff76a201cd8311847aa1c013e6ec9495ce6c94583f181d09",
+    "dist/assets/OnboardingOverlay-BA6xbrVn.js": "78dcd440ef48145dedaa75bc4adccbc3689df88273e61d912384da65c136ffa7",
+    "dist/assets/PathFinderModal-B0QPJxAD.js": "fe7939c0acfacc9f65a152ae96232870c0858887bdd0218f90a450b44942c7b2",
+    "dist/assets/elk-CXeXGyKz.js": "088a025a149a6df5726cccede2073f06821ca2889b1f7ef4021b0a8914108d0c",
+    "dist/assets/force-layout.worker-o9G88Lbd.js": "ef449d75a6c79cb242beb26c6ed6caff7e423d25c07c12927252770ff92f9878",
+    "dist/assets/graph-layout-DJJECaXo.js": "091ecf8b4a72eac7bd80d4599d1c65998845bf8de775eb01a9646544df0b89e5",
+    "dist/assets/graphology-BgTy_cc3.js": "46407899c98f5c2294fed653f6879a49d7e1cb85a1ed4ee278853de56dd305a3",
+    "dist/assets/index-BEsMWgjw.js": "01774be37b5039b896af76643f31d3668fd665758e0bb56f62d8c4b0fbe263ff",
+    "dist/assets/index-Ck3_ZDc5.css": "e5cb7394438cd82fd4cf3ea5d153f74308cbdbb00d8cdc066d35b40e25bd3acf",
+    "dist/assets/markdown-DtJ_FMNT.js": "1e9f6f4cad206a262ff75e18adc39a152afdc9f344d9605e80c7bfd9365c3438",
+    "dist/assets/react-vendor-BVoutfaX.js": "49174371f6cc70cd14273f029e1db3c9ef2cdd9ab7d0b196f6bb483386f35055",
+    "dist/assets/xyflow-BLuFBhnn.js": "15a3244b56db4d0668fc84888b1a64cc7d0a6c2504514ee1ea33d554a0e8d866",
+    "dist/assets/xyflow-BZV40eAE.css": "77eb229e70c7949e1d9e4f542afdf7b38d85eccc656a7c3ee9b8429a339872be",
+    "dist/favicon.ico": "09d2ac08d8cca9b6e1f90221f345a8c4dd0371c64a0dc52b6f96fc589b1e3d67",
+    "dist/favicon.svg": "6badfc6835c04a1b8128dca464ff79bd038edbb89cf68d985d2d94e7f08c9c61",
+    "dist/index.html": "62d613320959f1e7b0e4dbebf8928120b19f7f48f93a2b7b0fc5cd0bfb891b76",
+    "dist/knowledge-graph.json": "fb14ed41052a1aba51e462f31f54ab5f1595af1e43b6e7268540de57c19d141a",
+    "LICENSE": "24c4b35344840f1abaf3a3a4a44f5e29ee0e73b6bf25e42ef108e0afebd402bc",
+    "package.json": "102289dbdb46f42aa25866dd2d30bae73fc97b20270f08dbb1f54e45de3797cf"
+  }
+}

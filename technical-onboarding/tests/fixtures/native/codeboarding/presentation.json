@@ -1,0 +1,163 @@
+{
+  "metadata": {
+    "generated_at": "2026-11-15T17:48:54.189388+00:00",
+    "source_tree_hash": "a1228d4fd54b71946e90c1ac75e8eb22c1c4b74e0893cfa3f8965e32149edd46",
+    "repo_name": "folio-cb-source",
+    "depth_level": 2,
+    "depth_cap": 2,
+    "file_coverage_summary": {
+      "total_files": 0,
+      "analyzed": 0,
+      "not_analyzed": 0,
+      "not_analyzed_by_reason": {}
+    },
+    "tree_spec": {},
+    "format_version": "v1"
+  },
+  "description": "Source-reviewed Folio imports",
+  "files": {
+    "folio.py": {
+      "content_hash": "",
+      "module_hash": "",
+      "methods": {
+        "folio.Intake": [
+          6,
+          18,
+          "CLASS",
+          "",
+          "5qUEGrDndtkl"
+        ],
+        "folio.Ledger": [
+          20,
+          32,
+          "CLASS",
+          "",
+          "1rk3h--i3B4f"
+        ],
+        "folio.drain_one": [
+          34,
+          40,
+          "FUNCTION",
+          "",
+          "i7WLj4GCqgR4"
+        ]
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Folio runtime",
+      "component_id": "1",
+      "description": "Intake queues imports in process memory; a synchronous drain writes receipts to a file. Acceptance is not completion. Expand to compare process-local pending/seen state with file-backed receipts, and the dequeue-before-write failure window.",
+      "key_entities": [
+        {
+          "qualified_name": "folio.Intake",
+          "reference_file": "folio-cb-source/folio.py",
+          "reference_start_line": 6,
+          "reference_end_line": 18
+        }
+      ],
+      "source_cluster_ids": [],
+      "can_expand": true,
+      "components": [
+        {
+          "name": "Intake",
+          "component_id": "1.1",
+          "description": "Queue and seen-ID set are process-local. Acceptance queues only; same-process duplicates are suppressed, but a restarted Intake allows the ID again.",
+          "key_entities": [
+            {
+              "qualified_name": "folio.Intake",
+              "reference_file": "folio-cb-source/folio.py",
+              "reference_start_line": 6,
+              "reference_end_line": 18
+            }
+          ],
+          "source_cluster_ids": [],
+          "can_expand": false,
+          "file_methods": [
+            "5qUEGrDndtkl"
+          ],
+          "components": [],
+          "components_relations": []
+        },
+        {
+          "name": "drain_one",
+          "component_id": "1.2",
+          "description": "Synchronous function pops before write. Write failure loses the queued job and retains its seen ID; no retry or requeue. Normalization detail can be inspected in source.",
+          "key_entities": [
+            {
+              "qualified_name": "folio.drain_one",
+              "reference_file": "folio-cb-source/folio.py",
+              "reference_start_line": 34,
+              "reference_end_line": 40
+            }
+          ],
+          "source_cluster_ids": [],
+          "can_expand": false,
+          "file_methods": [
+            "i7WLj4GCqgR4"
+          ],
+          "components": [],
+          "components_relations": []
+        },
+        {
+          "name": "Ledger",
+          "component_id": "1.3",
+          "description": "JSON-line receipt file persists across normal restart. Crash-durability and concurrent writes are unspecified.",
+          "key_entities": [
+            {
+              "qualified_name": "folio.Ledger",
+              "reference_file": "folio-cb-source/folio.py",
+              "reference_start_line": 20,
+              "reference_end_line": 32
+            }
+          ],
+          "source_cluster_ids": [],
+          "can_expand": false,
+          "file_methods": [
+            "1rk3h--i3B4f"
+          ],
+          "components": [],
+          "components_relations": []
+        }
+      ],
+      "components_relations": []
+    }
+  ],
+  "components_relations": [
+    {
+      "relation": "reads and removes pending state",
+      "src_name": "drain_one",
+      "dst_name": "Intake",
+      "evidence": "Source-reviewed; no CFG or runtime trace claim.",
+      "src_id": "1.2",
+      "dst_id": "1.1",
+      "is_static": false,
+      "key_edges": []
+    },
+    {
+      "relation": "appends receipt",
+      "src_name": "drain_one",
+      "dst_name": "Ledger",
+      "evidence": "Source-reviewed; no CFG or runtime trace claim.",
+      "src_id": "1.2",
+      "dst_id": "1.3",
+      "is_static": false,
+      "key_edges": []
+    }
+  ],
+  "edges": [
+    [
+      "i7WLj4GCqgR4",
+      "5qUEGrDndtkl",
+      [],
+      "reads and removes pending state"
+    ],
+    [
+      "i7WLj4GCqgR4",
+      "1rk3h--i3B4f",
+      [],
+      "appends receipt"
+    ]
+  ]
+}

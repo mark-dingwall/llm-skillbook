@@ -24,7 +24,7 @@ dated tool observations, or historical test totals to maintainer entry points.
 
 ## Canonical sources, discovery, and mirrors
 
-The top-level skill directories are canonical. Repository-local discovery
+The repository skill roots are canonical. Technical onboarding groups its three sibling skill roots within its owning component. Repository-local discovery
 links are zero-copy aliases into those roots; edit the canonical skill, not a
 discovery alias. A skill move or rename must keep its canonical location,
 discovery link, installer selection, and plugin references synchronized.

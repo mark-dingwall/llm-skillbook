@@ -20,7 +20,14 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
-SKILLS = ["feature-forge", "multi-review", "review-loop", "review-team"]
+SKILL_SOURCES = {
+    **{name: name for name in ("feature-forge", "multi-review", "review-loop", "review-team")},
+    **{name: f"technical-onboarding/{name}" for name in
+       ("codebase-to-proschi", "codebase-to-ua", "codebase-to-codeboarding")},
+}
+SKILLS = list(SKILL_SOURCES)
+DEPENDENCIES = {"codebase-to-ua": ["codebase-to-proschi"],
+                "codebase-to-codeboarding": ["codebase-to-proschi"]}
 MARKER = ".installed-by-llm-skillbook"
 
 # Top-level entries never shipped to an install target (dev-only).
@@ -30,7 +37,7 @@ EXCLUDE_TOP = {
 }
 # Directory names pruned anywhere in the tree (build/cache artifacts).
 EXCLUDE_ANY = {
-    "__pycache__", ".venv", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+    "__pycache__", ".venv", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules",
 }
 
 
@@ -80,8 +87,8 @@ def _place(src: Path, dst: Path, dev: bool, force: bool) -> None:
         _copy_payload(src, dst)
 
 
-def install(name: str, target: str, home: Path, dev: bool, force: bool) -> None:
-    src = REPO / name
+def _install_one(name: str, target: str, home: Path, dev: bool, force: bool) -> None:
+    src = REPO / SKILL_SOURCES[name]
     if target in ("claude", "both"):
         _place(src, home / ".claude" / "skills" / name, dev, force)
         agents_dst = home / ".claude" / "agents"
@@ -91,6 +98,26 @@ def install(name: str, target: str, home: Path, dev: bool, force: bool) -> None:
     if target in ("codex", "both"):
         _place(src, home / ".agents" / "skills" / name, dev, force)
     print(f"installed {name} -> {target}")
+
+
+def _install_selection(names: list[str], target: str, home: Path, dev: bool, force: bool) -> None:
+    selected: list[str] = []
+    for name in names:
+        for candidate in [*DEPENDENCIES.get(name, []), name]:
+            if candidate not in selected:
+                selected.append(candidate)
+    # Check every selected skill before changing any destination.
+    for name in selected:
+        src = REPO / SKILL_SOURCES[name]
+        for host, namespace in (("claude", ".claude"), ("codex", ".agents")):
+            if target in (host, "both"):
+                _guard(src, home / namespace / "skills" / name, force)
+    for name in selected:
+        _install_one(name, target, home, dev, force)
+
+
+def install(name: str, target: str, home: Path, dev: bool, force: bool) -> None:
+    _install_selection([name], target, home, dev, force)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,8 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     unknown = [n for n in names if n not in SKILLS]
     if unknown:
         sys.exit(f"unknown skill(s): {', '.join(unknown)} (known: {', '.join(SKILLS)})")
-    for n in names:
-        install(n, args.target, args.home, args.dev, args.force)
+    _install_selection(names, args.target, args.home, args.dev, args.force)
     return 0
 
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codebase to Proschi"
+  short_description: "Reviewed codebase models and Proschi onboarding"
+  default_prompt: "Use $codebase-to-proschi to investigate this codebase, review its Markdown architecture model, and build and review a visual onboarding diagram in Proschi."

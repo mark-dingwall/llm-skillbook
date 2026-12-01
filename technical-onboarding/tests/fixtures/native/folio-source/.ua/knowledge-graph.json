@@ -1,0 +1,123 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "Folio",
+    "languages": [
+      "Python"
+    ],
+    "frameworks": [],
+    "description": "Three in-process components import documents; queue and seen IDs are RAM, ledger is file-backed. Start with source map then inspect component summaries and source.",
+    "analyzedAt": "2026-11-15T17:32:37.000Z",
+    "gitCommitHash": "e9616315b2a9ad8a14fd1e7d7ec3deb7765c059b"
+  },
+  "nodes": [
+    {
+      "id": "file:folio.py",
+      "type": "file",
+      "name": "folio.py",
+      "filePath": "folio.py",
+      "summary": "Folio imports: process-local queue and deduplication; receipts append to a local file. Acceptance is not completion. Restart loses pending/seen state.",
+      "tags": [
+        "python",
+        "source-reviewed"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:Intake",
+      "type": "class",
+      "name": "Intake",
+      "filePath": "folio.py",
+      "lineRange": [
+        6,
+        18
+      ],
+      "summary": "Owns pending deque and seen-ID set in process memory. Blank records reject before acceptance. Duplicate ID suppressed only in this process; restart permits re-import. Acceptance only queues a job.",
+      "tags": [
+        "source-reviewed"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:Ledger",
+      "type": "class",
+      "name": "Ledger",
+      "filePath": "folio.py",
+      "lineRange": [
+        20,
+        32
+      ],
+      "summary": "Appends JSON-line receipts to a file and reads prior lines. File survives normal object/process restarts. No crash-durability or concurrency guarantee is established.",
+      "tags": [
+        "source-reviewed"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:drain_one",
+      "type": "function",
+      "name": "drain_one",
+      "filePath": "folio.py",
+      "lineRange": [
+        34,
+        40
+      ],
+      "summary": "Synchronous function removes a pending job before normalizing and appending a receipt. On write failure, job is lost and its seen ID remains; no automatic retry or requeue.",
+      "tags": [
+        "source-reviewed"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "function:drain_one",
+      "target": "class:Intake",
+      "type": "depends_on",
+      "direction": "forward",
+      "description": "Removes Intake-owned pending job before receipt write.",
+      "weight": 1
+    },
+    {
+      "source": "function:drain_one",
+      "target": "class:Ledger",
+      "type": "calls",
+      "direction": "forward",
+      "description": "Appends receipt after queue removal.",
+      "weight": 1
+    }
+  ],
+  "layers": [
+    {
+      "id": "runtime",
+      "name": "Folio runtime",
+      "description": "In-process intake and synchronous drain, with file-backed receipts.",
+      "nodeIds": [
+        "file:folio.py",
+        "class:Intake",
+        "class:Ledger",
+        "function:drain_one"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Start with state lifetimes",
+      "description": "Acceptance queues a record, not completion. Pending and seen IDs are process-local; successful receipts are file-backed. Restart permits another import of a prior ID.",
+      "nodeIds": [
+        "file:folio.py"
+      ],
+      "languageLesson": "Follow Intake, drain_one and Ledger to distinguish state ownership."
+    },
+    {
+      "order": 2,
+      "title": "Understand write failure",
+      "description": "Synchronous function removes a pending job before normalizing and appending a receipt. On write failure, job is lost and its seen ID remains; no automatic retry or requeue.",
+      "nodeIds": [
+        "file:folio.py"
+      ],
+      "languageLesson": "A successful enqueue cannot guarantee later file write."
+    }
+  ]
+}
