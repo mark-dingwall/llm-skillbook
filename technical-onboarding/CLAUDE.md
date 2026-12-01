@@ -8,10 +8,10 @@ Historical documents explain earlier decisions and limitations. They do not over
 
 ## Maintenance
 
-Preserve native viewer identity, source attribution and public/private separation. Pin updates remain manual. Keep third-party notices with bundled runtime assets and update checked inventories deliberately. Do not include node_modules, browser downloads, provider credentials or raw sessions in the repository. Main workflow prose should stay small; enforce mechanical constraints in code.
+Preserve native viewer identity, source attribution and public/private separation. Runtime inventory and CLI compatibility policy updates remain manual. Keep third-party notices with bundled runtime assets and update checked inventories deliberately. Do not include node_modules, browser downloads, provider credentials or raw sessions in the repository. Main workflow prose should stay small; enforce mechanical constraints in code.
 
 ## Verification
 
 Install Node dependencies with `npm ci --prefix technical-onboarding/codebase-to-proschi/scripts` and provision its Playwright Chromium browser before browser tests. Run packaged checks with `npm test --prefix technical-onboarding/codebase-to-proschi/scripts` and delivery integration checks with `node --test technical-onboarding/tests/*.test.cjs` from the repository root. These checks must use repository fixtures and bundled runtimes, never private trial directories.
 
-Run the root packaging/documentation gates after changing discovery or installation. Any live CLI verification uses synthetic fixtures and existing authentication; report retained Codex sessions and never silently change pins. Do not infer tool compatibility or learner comprehension from parser success alone.
+Run the root packaging/documentation gates after changing discovery or installation. Any live CLI verification uses synthetic fixtures and existing authentication; report retained Codex sessions and never silently change compatibility policy. Do not infer tool compatibility or learner comprehension from parser success alone.

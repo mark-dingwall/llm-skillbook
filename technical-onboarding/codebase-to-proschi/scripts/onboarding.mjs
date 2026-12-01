@@ -3,6 +3,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import api from './onboarding-lib.cjs';
 import launcher from './reader-launch.cjs';
+import compatibility from './compatibility.cjs';
+import models from './model-policy.cjs';
 const scripts=path.dirname(fileURLToPath(import.meta.url));
 const args=process.argv.slice(2),command=args.shift(),root=args.shift();
 function option(name,fallback){const i=args.indexOf('--'+name);return i<0?fallback:args[i+1];}
@@ -14,7 +16,7 @@ function help(){console.log(`Usage: node scripts/onboarding.mjs COMMAND OUTPUT [
   serve                      Serve a frozen validated public snapshot on loopback.
   verify-reader --cli claude|codex [--model NAME]
                              Test a CLI with synthetic canaries; OUTPUT must be new/empty.
-                             Passed results propose a manual pin; incomplete results never do.
+                             Required checks decide success; version/model familiarity is advisory.
   review  --cli claude|codex [--brief FILE] [--model NAME]
                              Launch a fresh browser-only reader; save its unchanged report.
 
@@ -26,20 +28,18 @@ Requirements: Node, the selected CLI with existing auth, and Playwright + Chromi
 Install browser dependency beside this script: npm install; npx playwright install chromium.
 This helper validates layout/known file copies, not the semantics of newly written public prose.
 Viewer upgrades require a reviewed runtime inventory update. No arbitrary runtime allowlist.
-CLI upgrade: verify-reader NEW_OUTPUT --cli NAME; inspect results.json and REPORT.md.
-Only a passed result proposes a manual reader-versions.json edit; this command never edits pins.
-Recheck the installed version before editing one pin, then review the fixture path in results.json.
-Incomplete/failed results do not authorize a pin update. Codex verification retains a persistent
+CLI compatibility check: verify-reader NEW_OUTPUT --cli NAME; inspect results.json and REPORT.md.
+Version and model metadata are advisory; failed isolation, capability or evidence checks still stop the run.
+A passed result may suggest an optional recorded version baseline; policy is never auto-edited.
+Codex verification retains a persistent
 session and copies execution evidence into attempt-N/; ordinary Codex review stays ephemeral.
-results.json decides pin eligibility. A single code-copy mismatch may retry once in a fresh session.
+results.json decides check success (pinEligible is its legacy alias). A single code-copy mismatch may retry once in a fresh session.
 `);}
 async function review(output){
  const cli=option('cli');if(!['claude','codex'].includes(cli))throw Error('Choose --cli claude or codex');
  const snapshot=api.freeze(output); // Rejection must precede CLI startup and run-directory creation.
  const executable=launcher.resolveExecutable(cli);
  const version=launcher.readVersion(executable);
- const verified=JSON.parse(fs.readFileSync(path.join(scripts,'reader-versions.json'),'utf8'));
- if(!version.ok||version.value!==verified[cli])throw Error('Unverified reader CLI version; run node scripts/onboarding.mjs verify-reader NEW_OUTPUT --cli '+cli+' before manually updating reader-versions.json');
  const id=new Date().toISOString().replace(/[:.]/g,'-')+'-'+cli;
  const run=path.join(output,'reviews',id);fs.mkdirSync(run,{recursive:true});
  const frozen=path.join(run,'snapshot');
@@ -57,7 +57,16 @@ async function review(output){
  const env=launcher.readerEnvironment();
  fs.writeFileSync(path.join(run,'launch.json'),JSON.stringify({cli,executable,args:invocation,cwd,version:version.value},null,2));
  const result=await launcher.runManaged(executable,invocation,{cwd,env,output:run,timeout:480000});
+ const rawVersions={before:version,after:launcher.readVersion(executable)};
+ const versions=compatibility.versionSummary(rawVersions),versionEvidence=path.join(run,'versions.json');
+ fs.writeFileSync(versionEvidence,JSON.stringify(rawVersions,null,2));
+ const versionCompatibility=compatibility.versionAdvice(cli,versions);
  const events=launcher.parseEvents(fs.readFileSync(path.join(run,'transcript.jsonl'),'utf8'));
+ const modelCompatibility=models.modelAdvice({cli,requested:option('model'),events});
+ const advisories=[...versionCompatibility.advisories,...modelCompatibility.advisories];
+ fs.writeFileSync(path.join(run,'compatibility.json'),JSON.stringify({versions,versionEvidence,versionCompatibility,modelCompatibility,advisories},null,2));
+ fs.writeFileSync(path.join(run,'COMPATIBILITY.md'),'# Reader compatibility notes\n\nThis ordinary review checks runtime/context evidence and browser inspection; it does not run the full verify-reader probe.\n\n'+advisories.join('\n')+'\n\nVersion observations (before/after): '+JSON.stringify({before:versions.before.value,after:versions.after.value})+'\n\nModel metadata: '+JSON.stringify(modelCompatibility)+'\n');
+ compatibility.warn(advisories);
  if(launcher.runtimeIssues(cli,events,fs.readFileSync(path.join(run,'stderr.log'),'utf8')).length)throw Error('Reader runtime/context verification failed; do not score '+run);
  let report;
  if(cli==='claude'){
@@ -69,7 +78,7 @@ async function review(output){
  const observations=path.join(run,'browser/browser.jsonl');
  if(result.exit!==0||result.error||result.timedOut||result.interrupted||!report||!fs.existsSync(observations))throw Error('Reader did not complete a browser inspection: '+run);
  fs.writeFileSync(path.join(run,'understanding.md'),report+'\n',{flag:'wx'});
- fs.writeFileSync(path.join(run,'receipt.json'),JSON.stringify({status:'reader-complete; source-aware evaluation pending',cli,publicHash:snapshot.hash,reportHash:api.sha(report+'\n'),exit:result.exit},null,2));
+ fs.writeFileSync(path.join(run,'receipt.json'),JSON.stringify({versions,versionEvidence,versionCompatibility,modelCompatibility,advisories,status:'reader-complete; source-aware evaluation pending',cli,publicHash:snapshot.hash,reportHash:api.sha(report+'\n'),exit:result.exit},null,2));
  console.log(JSON.stringify({run,report:path.join(run,'understanding.md'),publicHash:snapshot.hash}));
 }
 try{

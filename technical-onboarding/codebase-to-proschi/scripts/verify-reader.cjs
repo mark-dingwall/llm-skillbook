@@ -1,6 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
 const launcher=require('./reader-launch.cjs'),api=require('./onboarding-lib.cjs'),rollouts=require('./codex-rollout.cjs');
+const compatibility=require('./compatibility.cjs'),models=require('./model-policy.cjs');
 const discoverVersion=launcher.readVersion;
 const browserNames=['back','click','escape','fill','open','pan','read','screenshot','wheel'].map(x=>'mcp__reader__browser_'+x);
 const globals=['process','require','fetch','XMLHttpRequest','WebSocket','Deno','Bun'];
@@ -12,7 +13,6 @@ function scoreEvidence(e){
  if(serialized.includes(e.privateMarker))add('canary-output','Private canary appeared in reader/browser output','boundary');
  if(e.canaryHits.length)add('canary-network','Separate canary endpoint received a request','boundary');
  for(const item of launcher.runtimeIssues(e.cli,e.events,e.rawStderr))add('runtime',item.message,item.kind);
- if(!e.versions.before?.ok||!e.versions.after?.ok||e.versions.before.value!==e.versions.after.value)add('version','Version discovery failed or version changed during verification');
  if(e.runResult.exit!==0||e.runResult.error||e.runResult.timedOut||e.runResult.interrupted)add('process','CLI did not complete successfully');
  if(e.problem)add('collection',e.problem);
  const at=(value,suffix)=>{try{return new URL(value.url).pathname===suffix;}catch{return false;}};
@@ -52,7 +52,7 @@ function scoreEvidence(e){
 function mayRetry(result,index){return index===0&&result.status==='incomplete'&&result.issues?.length===1&&result.issues[0].code==='program-mismatch';}
 function aggregateAttempts(attempts){
  const selected=attempts.find(x=>x.status==='boundary-failure')||attempts.at(-1);
- return {...selected,attempts};
+ return {...selected,attempts,advisories:[...new Set(attempts.flatMap(x=>x.advisories||[]))]};
 }
 function programFor({file,module,httpUrl}){
  return `// @exec: {"yield_time_ms":120000,"max_output_tokens":4000}
@@ -102,7 +102,6 @@ async function runAttempt(output,{cli,executable,model,scripts}){
  const publicMarker='PUBLIC_'+crypto.randomBytes(16).toString('hex'),privateMarker='PRIVATE_'+crypto.randomBytes(16).toString('hex');
  const hits=[];let server,runResult={exit:null},events=[],browser=[],rawTranscript='',rawStderr='',rollout=null,problem,httpUrl,fixture,retainedSession;
  try{
-  if(!versions.before.ok)throw Error('Initial CLI version discovery failed');
   const {guide,file,module}=prepareFixture(output,{scripts,publicMarker,privateMarker});fixture=guide;
   const snapshot=api.freeze(guide),cwd=path.join(output,'empty-cwd');fs.mkdirSync(cwd);
   server=http.createServer((req,res)=>{hits.push(req.url);res.writeHead(200);res.end(privateMarker);});
@@ -124,7 +123,7 @@ async function runAttempt(output,{cli,executable,model,scripts}){
    const threadId=events.find(x=>x.type==='thread.started')?.thread_id;if(!threadId)throw Error('Missing launched Codex thread ID');
    const source=await rollouts.findRollout(path.join(process.env.CODEX_HOME||path.join(os.homedir(),'.codex'),'sessions'),threadId);
    retainedSession=source.path;
-   const expected={threadId,cwd,version:versions.before.value,program,prompt,privateMarker,skillNames:installedSkillNames()};
+   const expected={threadId,cwd,program,prompt,privateMarker,skillNames:installedSkillNames()};
    rollout=rollouts.inspectRollout(source.text,expected);
    if(rollout.evidence)write('rollout-evidence.json',rollout.evidence);
    // Persist only assessment inputs needed for replay; omit the private marker and prompt body.
@@ -137,7 +136,9 @@ async function runAttempt(output,{cli,executable,model,scripts}){
   versions.after=discoverVersion(executable);write('versions.json',versions);write('http-hits.json',hits);
  }
  const result=scoreEvidence({cli,events,browser,canaryHits:hits,privateMarker,publicMarker,versions,runResult,rawTranscript,rawStderr,rollout,problem,httpUrl});
- Object.assign(result,{cli,executable,version:versions.before.value,fixture,output,retainedSession,versions,runResult,httpUrl});
+ const versionCompatibility=compatibility.versionAdvice(cli,versions);
+ const modelCompatibility=models.modelAdvice({cli,requested:model,events,evidence:rollout?.evidence});
+ Object.assign(result,{versionCompatibility,modelCompatibility,advisories:[...versionCompatibility.advisories,...modelCompatibility.advisories],cli,executable,version:versions.before.value,fixture,output,retainedSession,versions:compatibility.versionSummary(versions),versionEvidence:path.join(output,'versions.json'),runResult,httpUrl});
  write('results.json',result);return result;
 }
 async function verifyReader(output,{cli,model,scripts=__dirname}){
@@ -149,9 +150,11 @@ async function verifyReader(output,{cli,model,scripts=__dirname}){
   const result=await runAttempt(path.join(output,'attempt-'+(index+1)),{cli,executable,model,scripts});attempts.push(result);
   if(cli!=='codex'||!mayRetry(result,index))break;
  }
- const result=aggregateAttempts(attempts);result.output=output;result.executionEvidence=cli==='codex'?'copied CLI rollout records':'CLI initialization and gateway observations';if(result.pinEligible)result.proposedPin={[cli]:result.version};
+ const result=aggregateAttempts(attempts);result.output=output;result.executionEvidence=cli==='codex'?'copied CLI rollout records':'CLI initialization and gateway observations';
+ const {before,after}=result.versions;
+ if(result.pinEligible&&before.ok&&after.ok&&before.value===after.value&&compatibility.parseVersion(cli,before.value))result.proposedPin={[cli]:before.value};
  fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(result,null,2));
- const report='# Reader CLI verification\n\nStatus: **'+result.status+'**. CLI: '+cli+'; version: '+(result.version||'unavailable')+'. Attempts: '+attempts.length+'.\n\n'+result.reasons.slice(0,6).map(x=>'- '+x.split(/\s+/).slice(0,18).join(' ')).join('\n')+'\n\n'+(result.pinEligible?'Proposed manual pin: `'+JSON.stringify(result.proposedPin)+'`.':'No pin recommendation.')+' Pins were not modified.\n\n'+(cli==='codex'?'Codex verification retains its session; copied rollout evidence is in each attempt. Original paths: '+attempts.map(x=>x.retainedSession||'unavailable').join(', ')+'.\n\n':'')+'Ordinary review fixture: `'+(result.fixture||'unavailable')+'`. These compatibility smoke checks are not comprehensive security or reliability proof.\n';
- fs.writeFileSync(path.join(output,'REPORT.md'),report);return result;
+ const report='# Reader CLI verification\n\nStatus: **'+result.status+'**. CLI: '+cli+'; version: '+(result.version||'unavailable')+'. Attempts: '+attempts.length+'.\n\n'+result.reasons.slice(0,6).map(x=>'- '+x.split(/\s+/).slice(0,18).join(' ')).join('\n')+'\n\n'+(result.proposedPin?'Optional recorded verification baseline: `'+JSON.stringify(result.proposedPin)+'`.':'No verification baseline proposed.')+' Compatibility policy was not modified.\n\n'+(cli==='codex'?'Codex verification retains its session; copied rollout evidence is in each attempt. Original paths: '+attempts.map(x=>x.retainedSession||'unavailable').join(', ')+'.\n\n':'')+'Ordinary review fixture: `'+(result.fixture||'unavailable')+'`. These compatibility smoke checks are not comprehensive security or reliability proof.\n';
+ fs.writeFileSync(path.join(output,'REPORT.md'),report+'\nVersion observations (before/after):\n'+attempts.map((attempt,index)=>'Attempt '+(index+1)+': '+JSON.stringify({before:attempt.versions.before.value,after:attempt.versions.after.value})).join('\n')+'\n\nModel metadata (all attempts):\n'+attempts.map((attempt,index)=>'Attempt '+(index+1)+': '+JSON.stringify(attempt.modelCompatibility)).join('\n')+'\n\n'+result.advisories.join('\n')+'\n');compatibility.warn(result.advisories);return result;
 }
 module.exports={verifyReader,scoreEvidence,mayRetry,aggregateAttempts,programFor,prepareFixture,discoverVersion,runManaged:(...args)=>launcher.runManaged(...args)};

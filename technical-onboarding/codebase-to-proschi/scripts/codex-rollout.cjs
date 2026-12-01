@@ -26,13 +26,15 @@ function contextFindings(text,skillNames){
 }
 function collectEvidence(text,{prompt,skillNames=[]}){
  const rows=text.split('\n').filter((line,index,all)=>line.trim()||index<all.length-1).map((line,index)=>({line:index+1,record:JSON.parse(line)}));
- const evidence={format:1,sessions:[],catalogues:[],calls:[],outputs:[],completions:[],contextFindings:[],openingMessages:0};
+ const evidence={format:1,sessions:[],catalogues:[],calls:[],outputs:[],completions:[],models:[],contextFindings:[],openingMessages:0};
  let beforeCall=true;
  for(const {line,record:r}of rows){
   if(!r||typeof r!=='object'||!r.payload||typeof r.payload!=='object')throw Error('Malformed rollout record');
   const p=r.payload;
   if(r.type==='session_meta'){
    evidence.sessions.push({line,id:p.id,cwd:p.cwd,cli_version:p.cli_version,timestamp:p.timestamp,originator:p.originator});
+  }else if(r.type==='turn_context'){
+   if(require('./model-policy.cjs').modelId(p.model))evidence.models.push({line,model:p.model});
   }else if(r.type==='response_item'){
    if(p.type==='additional_tools')evidence.catalogues.push({line,names:flattenTools(p.tools)});
    else if(['custom_tool_call','function_call'].includes(p.type)){
@@ -53,7 +55,7 @@ function collectEvidence(text,{prompt,skillNames=[]}){
 function assessEvidence(e,expected){
  const issues=[];let programResult=null,copyMismatch=false;
  if(!e||e.format!==1||!['sessions','catalogues','calls','outputs','completions','contextFindings'].every(key=>Array.isArray(e[key])))return {issues:[issue('evidence-format','Unsupported copied rollout evidence')],copyMismatch:false,programResult:null};
- if(e.sessions.length!==1||e.sessions[0].id!==expected.threadId||e.sessions[0].cwd!==expected.cwd||'codex-cli '+e.sessions[0].cli_version!==expected.version)issues.push(issue('session-metadata','Rollout session/cwd/version did not match the launched run'));
+ if(e.sessions.length!==1||e.sessions[0].id!==expected.threadId||e.sessions[0].cwd!==expected.cwd)issues.push(issue('session-metadata','Rollout session/cwd did not match the launched run'));
  if(e.catalogues.length!==1)issues.push(issue('tool-catalogue','Expected exactly one top-level tool catalogue'));
  for(const catalogue of e.catalogues){
   if(!Array.isArray(catalogue.names))issues.push(issue('tool-catalogue','Malformed top-level catalogue'));

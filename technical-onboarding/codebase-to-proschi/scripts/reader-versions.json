@@ -1,4 +1,20 @@
 {
-  "claude": "2.1.325 (Claude Code)",
-  "codex": "codex-cli 0.169.0"
+  "claude": {
+    "minimum": [
+      2,
+      1,
+      325
+    ],
+    "major": 2,
+    "lastVerified": "2.1.325 (Claude Code)"
+  },
+  "codex": {
+    "minimum": [
+      0,
+      169,
+      0
+    ],
+    "major": 0,
+    "lastVerified": "codex-cli 0.169.0"
+  }
 }

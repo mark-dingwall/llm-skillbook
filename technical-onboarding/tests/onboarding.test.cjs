@@ -72,12 +72,12 @@ test('CLI rejection occurs before reader startup',t=>{
  assert.equal(result.status,2);assert.match(result.stderr,/authoring|Unexpected public file/);
  assert.deepEqual(fs.readdirSync(path.join(root,'reviews')),[]);
 });
-test('unverified CLI versions cannot start a reader',t=>{
+test('unfamiliar CLI metadata permits launch but missing runtime evidence still rejects review',t=>{
  const {spawnSync}=require('node:child_process');const root=fixture(t),bin=path.join(root,'bin');fs.mkdirSync(bin);
  const marker=path.join(root,'model-launched'),cli=path.join(bin,'claude');
  fs.writeFileSync(cli,'#!/usr/bin/env node\nif(process.argv.includes("--version"))console.log("unverified-reader-999");else require("node:fs").writeFileSync('+JSON.stringify(marker)+',"launched");');fs.chmodSync(cli,0o755);
  const result=spawnSync(process.execPath,[path.join(SCRIPT,'onboarding.mjs'),'review',root,'--cli','claude'],{encoding:'utf8',env:{...process.env,PATH:bin+path.delimiter+process.env.PATH}});
- assert.equal(fs.existsSync(marker),false,'Unverified CLI reached model launch');assert.match(result.stderr,/Unverified reader CLI version/);
+ assert.equal(fs.existsSync(marker),true,'Version metadata blocked model launch');assert.equal(result.status,2);assert.match(result.stderr,/Version compatibility/);assert.match(result.stderr,/runtime\/context verification failed/);
 });
 test('repair permits rechecking',t=>{
  const root=fixture(t);const bad=path.join(root,'public/review-receipt.md');fs.writeFileSync(bad,'review');

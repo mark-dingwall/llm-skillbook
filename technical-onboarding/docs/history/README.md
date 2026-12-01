@@ -18,6 +18,8 @@ The retained skills, runtime examples, tests and notices are the concrete delive
 
 - [attest Codex probes using retained rollout evidence](06-rollout-verification.md).
 
+- [advisory version ranges and preferred model families](07-advisory-compatibility.md).
+
 ## Retained research and import record
 
 - [Original six-tool comparison](research/toolkit-report.md).
