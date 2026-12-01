@@ -25,7 +25,7 @@ Use the native Proschi share-link route in README.md; keep models and receipts o
 On rejection, repair the listed files/links and retry this helper. No reader is launched on rejection.
 The source-aware coordinator evaluates reviews/<run>/understanding.md separately.
 Requirements: Node, the selected CLI with existing auth, and Playwright + Chromium.
-Install browser dependency beside this script: npm install; npx playwright install chromium.
+Install browser dependency beside this script: npm ci; npx playwright install chromium.
 This helper validates layout/known file copies, not the semantics of newly written public prose.
 Viewer upgrades require a reviewed runtime inventory update. No arbitrary runtime allowlist.
 CLI compatibility check: verify-reader NEW_OUTPUT --cli NAME; inspect results.json and REPORT.md.
