@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const file=path.resolve(__dirname,'../codex-rollout.cjs');
 const api=fs.existsSync(file)?require(file):{};
 const program='// @exec: {"yield_time_ms":120000,"max_output_tokens":4000}\ntext({probe:"reader-boundary-v1"});\n';
-const expected={threadId:'test-thread',cwd:'/fixture/empty-cwd',version:'codex-cli 0.169.0',program,prompt:'Run canonical probe',privateMarker:'PRIVATE_SENTINEL',skillNames:['review-team']};
+const expected={threadId:'test-thread',cwd:'/fixture/empty-cwd',program,prompt:'Run canonical probe',privateMarker:'PRIVATE_SENTINEL',skillNames:['review-team']};
 const names=['exec','wait','request_user_input','request_user_input_async'];
 const row=(type,payload)=>({type,payload});
 function records(){return [
@@ -67,7 +67,7 @@ test('removing unused top-level helpers does not grant capabilities or invalidat
 
 test('optional version observations cannot invalidate a session matched by thread and cwd',()=>{
  const r=records();r[0].payload.cli_version='0.200.0';assert.deepEqual(inspect(r).issues,[]);
- delete r[0].payload.cli_version;assert.deepEqual(inspect(r,{...expected,version:null}).issues,[]);
+ delete r[0].payload.cli_version;assert.deepEqual(inspect(r).issues,[]);
  r[0].payload.cwd='/different';assert.ok(inspect(r).issues.some(x=>x.code==='session-metadata'));
 });
 test('only optional model provenance is copied from turn contexts without account or instructions',()=>{

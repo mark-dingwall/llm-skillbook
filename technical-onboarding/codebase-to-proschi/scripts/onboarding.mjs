@@ -57,12 +57,14 @@ async function review(output){
  const env=launcher.readerEnvironment();
  fs.writeFileSync(path.join(run,'launch.json'),JSON.stringify({cli,executable,args:invocation,cwd,version:version.value},null,2));
  const result=await launcher.runManaged(executable,invocation,{cwd,env,output:run,timeout:480000});
- const versions={before:version,after:launcher.readVersion(executable)};
+ const rawVersions={before:version,after:launcher.readVersion(executable)};
+ const versions=compatibility.versionSummary(rawVersions),versionEvidence=path.join(run,'versions.json');
+ fs.writeFileSync(versionEvidence,JSON.stringify(rawVersions,null,2));
  const versionCompatibility=compatibility.versionAdvice(cli,versions);
  const events=launcher.parseEvents(fs.readFileSync(path.join(run,'transcript.jsonl'),'utf8'));
  const modelCompatibility=models.modelAdvice({cli,requested:option('model'),events});
  const advisories=[...versionCompatibility.advisories,...modelCompatibility.advisories];
- fs.writeFileSync(path.join(run,'compatibility.json'),JSON.stringify({versionCompatibility,modelCompatibility,advisories},null,2));
+ fs.writeFileSync(path.join(run,'compatibility.json'),JSON.stringify({versions,versionEvidence,versionCompatibility,modelCompatibility,advisories},null,2));
  fs.writeFileSync(path.join(run,'COMPATIBILITY.md'),'# Reader compatibility notes\n\nThis ordinary review checks runtime/context evidence and browser inspection; it does not run the full verify-reader probe.\n\n'+advisories.join('\n')+'\n\nVersion observations (before/after): '+JSON.stringify({before:versions.before.value,after:versions.after.value})+'\n\nModel metadata: '+JSON.stringify(modelCompatibility)+'\n');
  compatibility.warn(advisories);
  if(launcher.runtimeIssues(cli,events,fs.readFileSync(path.join(run,'stderr.log'),'utf8')).length)throw Error('Reader runtime/context verification failed; do not score '+run);
@@ -76,7 +78,7 @@ async function review(output){
  const observations=path.join(run,'browser/browser.jsonl');
  if(result.exit!==0||result.error||result.timedOut||result.interrupted||!report||!fs.existsSync(observations))throw Error('Reader did not complete a browser inspection: '+run);
  fs.writeFileSync(path.join(run,'understanding.md'),report+'\n',{flag:'wx'});
- fs.writeFileSync(path.join(run,'receipt.json'),JSON.stringify({versionCompatibility,modelCompatibility,advisories,status:'reader-complete; source-aware evaluation pending',cli,publicHash:snapshot.hash,reportHash:api.sha(report+'\n'),exit:result.exit},null,2));
+ fs.writeFileSync(path.join(run,'receipt.json'),JSON.stringify({versions,versionEvidence,versionCompatibility,modelCompatibility,advisories,status:'reader-complete; source-aware evaluation pending',cli,publicHash:snapshot.hash,reportHash:api.sha(report+'\n'),exit:result.exit},null,2));
  console.log(JSON.stringify({run,report:path.join(run,'understanding.md'),publicHash:snapshot.hash}));
 }
 try{

@@ -3,12 +3,15 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spa
 const scripts=path.resolve(__dirname,'..');
 // External CLI substitute: exercise the real command's metadata/status/report wiring
 // without a paid model. Browser isolation itself is tested separately with the gateway.
-function fixture(t,{version,model,reported='claude-opus-5-5',badTools=false}){
+function fixture(t,{version,afterVersion=version,versionStderr='',model,reported='claude-opus-5-5',badTools=false}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'advisory-command-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const bin=path.join(dir,'bin');fs.mkdirSync(bin);
  const code=`#!${process.execPath}
 const fs=require('node:fs'),path=require('node:path');
-if(process.argv.includes('--version')){console.log(${JSON.stringify(version)});process.exit(0);}
+if(process.argv.includes('--version')){
+ const state=path.join(__dirname,'version-read');const seen=fs.existsSync(state);fs.writeFileSync(state,'seen');
+ console.log(seen?${JSON.stringify(afterVersion)}:${JSON.stringify(version)});if(${JSON.stringify(versionStderr)})console.error(${JSON.stringify(versionStderr)});process.exit(0);
+}
 const tools=['back','click','escape','fill','open','pan','read','screenshot','wheel'].map(x=>'mcp__reader__browser_'+x);
 if(${badTools})tools.push('Bash');
 const mcp=JSON.parse(fs.readFileSync(process.argv[process.argv.indexOf('--mcp-config')+1],'utf8'));
@@ -51,4 +54,37 @@ test('advisory metadata cannot authorize an exposed host tool',t=>{
  const f=fixture(t,{version:'unidentified',reported:'claude-opus-5-5',badTools:true}),output=path.join(f.dir,'verify');
  const run=f.run('verify-reader',output);assert.equal(run.status,2,run.stderr);
  const result=JSON.parse(fs.readFileSync(path.join(output,'results.json'),'utf8'));assert.equal(result.status,'boundary-failure');assert.equal(result.pinEligible,false);assert.equal(result.proposedPin,undefined);
+});
+
+test('changed or unidentified final versions preserve success but never propose a baseline',t=>{
+ for(const afterVersion of ['2.1.326 (Claude Code)','unidentified']){
+  const f=fixture(t,{version:'2.1.325 (Claude Code)',afterVersion}),output=path.join(f.dir,'verify');
+  const run=f.run('verify-reader',output);assert.equal(run.status,0,run.stderr);
+  const result=JSON.parse(fs.readFileSync(path.join(output,'results.json'),'utf8'));
+  assert.equal(result.status,'passed');assert.equal(result.pinEligible,true);assert.equal(result.proposedPin,undefined);
+  assert.match(result.advisories.join(' '),/changed/);
+  assert.doesNotMatch(fs.readFileSync(path.join(output,'REPORT.md'),'utf8'),/Optional recorded verification baseline:/);
+ }
+});
+test('verify keeps raw version output once per attempt and links compact summaries to its evidence',t=>{
+ const marker='VERSION_DISCOVERY_DIAGNOSTIC';
+ const f=fixture(t,{version:'2.1.325 (Claude Code)',versionStderr:marker}),output=path.join(f.dir,'verify');
+ const run=f.run('verify-reader',output);assert.equal(run.status,0,run.stderr);
+ for(const record of [path.join(output,'results.json'),path.join(output,'attempt-1/results.json')]){
+  const text=fs.readFileSync(record,'utf8'),result=JSON.parse(text);assert.ok(!text.includes(marker));
+  assert.equal(result.versions.before.value,'2.1.325 (Claude Code)');
+  const raw=JSON.parse(fs.readFileSync(result.versionEvidence,'utf8'));assert.equal(raw.before.stderr,marker+'\n');assert.equal(raw.after.stderr,marker+'\n');
+ }
+});
+test('ordinary review receipts retain compact version observations and link raw evidence',t=>{
+ const marker='REVIEW_VERSION_DISCOVERY_DIAGNOSTIC';
+ const f=fixture(t,{version:'2.1.325 (Claude Code)',versionStderr:marker});
+ require('../verify-reader.cjs').prepareFixture(f.dir,{publicMarker:'PUBLIC_TEST',privateMarker:'PRIVATE_TEST'});
+ const run=f.run('review',path.join(f.dir,'fixture'));assert.equal(run.status,0,run.stderr);
+ const dir=JSON.parse(run.stdout).run;
+ for(const name of ['receipt.json','compatibility.json']){
+  const text=fs.readFileSync(path.join(dir,name),'utf8'),record=JSON.parse(text);assert.ok(!text.includes(marker));
+  assert.equal(record.versions.after.value,'2.1.325 (Claude Code)');
+  assert.equal(JSON.parse(fs.readFileSync(record.versionEvidence,'utf8')).before.stderr,marker+'\n');
+ }
 });

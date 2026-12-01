@@ -17,7 +17,8 @@ function versionAdvice(cli,observations){
   if(!recommended)advisories.push(parsed?'Version compatibility: '+cli+' '+observation.value+' is outside the recorded range '+description+'. You can continue; compatibility is assessed by this run’s checks.':'Version compatibility: We couldn’t identify the '+cli+' version ('+phase+'). You can continue; compatibility is assessed by this run’s checks.');
  }
  if(observations.before?.value!==observations.after?.value&&Object.hasOwn(observations,'after'))advisories.push('Version compatibility: The reported '+cli+' version changed during this run. You can continue; review the recorded observations.');
- return {cli,range:description,lastVerified:range.lastVerified,observations,recommended:advisories.length===0,advisories:[...new Set(advisories)]};
+ return {cli,range:description,lastVerified:range.lastVerified,recommended:advisories.length===0,advisories:[...new Set(advisories)]};
 }
+function versionSummary(observations){return Object.fromEntries(Object.entries(observations).map(([phase,value])=>[phase,{ok:value?.ok===true,value:value?.value??null}]));}
 function warn(advisories){if(advisories.length)console.error('Compatibility notes:\n'+[...new Set(advisories)].map(x=>'- '+x).join('\n'));}
-module.exports={parseVersion,versionAdvice,warn};
+module.exports={parseVersion,versionAdvice,versionSummary,warn};
