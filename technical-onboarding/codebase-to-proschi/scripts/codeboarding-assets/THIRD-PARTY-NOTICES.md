@@ -9,8 +9,15 @@ and the renderer-generated HTML are otherwise unchanged.
 | --- | --- | --- | --- |
 | dagre | 0.8.5 | MIT; original banner retained in the file | https://unpkg.com/dagre@0.8.5/dist/dagre.min.js |
 | cytoscape | 3.23.0 | MIT; original banner retained in the file | https://unpkg.com/cytoscape@3.23.0/dist/cytoscape.min.js |
-| cytoscape-dagre | 2.4.0 | MIT | https://unpkg.com/cytoscape-dagre@2.4.0/cytoscape-dagre.js |
+| cytoscape-dagre | 2.4.0 | MIT; full text in `cytoscape-dagre-2.4.0-LICENSE.txt` | https://unpkg.com/cytoscape-dagre@2.4.0/cytoscape-dagre.js |
 
 `CodeBoarding-LICENSE.txt` is the unmodified native CodeBoarding MIT license
-from the renderer checkout.  `asset-adaptation.json` records each local file's
-SHA-256, version, original URL, and this presentation-only substitution.
+from the renderer checkout. The shared helper package’s
+`scripts/codeboarding-assets.json` checks each bundled asset’s SHA-256; versions
+and original renderer URLs are listed above. This is a presentation-only
+substitution.
+
+`cytoscape-dagre-2.4.0-LICENSE.txt` is copied byte for byte from `package/LICENSE`
+in the published [cytoscape-dagre 2.4.0 npm archive](https://registry.npmjs.org/cytoscape-dagre/-/cytoscape-dagre-2.4.0.tgz).
+The archive was verified against the npm registry’s SHA-512 integrity value.
+

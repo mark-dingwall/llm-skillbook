@@ -43,3 +43,32 @@ def test_codex_discovery_resolves_to_requested_nested_canonical_paths():
         alias = REPO / '.agents/skills' / name
         assert alias.is_symlink()
         assert alias.resolve(strict=True) == REPO / 'technical-onboarding' / name
+
+
+def test_vendored_notice_file_references_resolve():
+    import re
+    shared = REPO / 'technical-onboarding/codebase-to-proschi'
+    directories = [shared / 'scripts/codeboarding-assets',
+                   REPO / 'technical-onboarding/tests/fixtures/native/codeboarding/html/assets']
+    for directory in directories:
+        notice = (directory / 'THIRD-PARTY-NOTICES.md').read_text()
+        for reference in re.findall(r'`([^`\s]+\.(?:json|txt))`', notice):
+            target = shared / reference if reference.startswith('scripts/') else directory / reference
+            assert target.is_file(), f'missing notice reference: {reference} in {directory}'
+
+
+def test_cytoscape_dagre_license_is_shipped_and_checked():
+    import hashlib
+    import json
+    shared = REPO / 'technical-onboarding/codebase-to-proschi/scripts'
+    name = 'cytoscape-dagre-2.4.0-LICENSE.txt'
+    runtime = shared / 'codeboarding-assets' / name
+    fixture = REPO / 'technical-onboarding/tests/fixtures/native/codeboarding/html/assets' / name
+    assert runtime.is_file()
+    assert fixture.read_bytes() == runtime.read_bytes()
+    text = runtime.read_text()
+    assert 'Copyright (c) 2016-2018, 2020, The Cytoscape Consortium.' in text
+    assert 'Permission is hereby granted' in text
+    assert 'THE SOFTWARE IS PROVIDED' in text
+    inventory = json.loads((shared / 'codeboarding-assets.json').read_text())
+    assert inventory[name] == hashlib.sha256(runtime.read_bytes()).hexdigest()

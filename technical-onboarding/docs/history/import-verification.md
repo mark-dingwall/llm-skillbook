@@ -15,3 +15,9 @@ Fresh import checks:
 Original Codex0.169.0/Claude2.1.326 live verification, pinned ordinary-reader smokes and the legacy trial regression are historical session evidence. The import did not launch fresh paid readers or claim broader reliability. CLI pins and main skill bodies are unchanged.
 
 Unrelated pre-existing `.github/` and `review-loop/BACKLOG.md` working-tree entries are left unstaged. No push/publication or Git main-branch merge is part of this import.
+
+## Attribution follow-up before PR
+
+The import-time byte-equivalence above describes the original import checkpoint. A later packaging correction adds the exact cytoscape-dagre2.4.0 MIT text to runtime and fixture copies, replaces the stale asset-adaptation reference with the actual shared helper inventory, and refreshes the affected checked hashes. JavaScript viewer files and CLI pins remain unchanged. Focused regressions cover notice-target resolution, matching license copies and license inventory coverage.
+
+Fresh follow-up verification:43 root repository tests and62 onboarding Node tests pass. The compiled JavaScript assets and CLI version pins are unchanged.
