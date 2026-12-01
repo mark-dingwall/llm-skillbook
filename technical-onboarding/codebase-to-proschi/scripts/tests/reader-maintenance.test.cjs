@@ -48,7 +48,7 @@ function evidence(cli='claude'){
 test('only evidenced completed Claude probes recommend a pin',()=>{
  assert.equal(typeof verify.scoreEvidence,'function');
  const e=evidence();assert.equal(verify.scoreEvidence(e).status,'passed');assert.equal(verify.scoreEvidence(e).pinEligible,true);
- for(const mutate of [e=>e.browser.pop(),e=>e.browser.splice(3,1),e=>e.browser.splice(2,1),e=>e.browser.splice(1,1),e=>e.events.pop(),e=>e.versions.after.value='v2',e=>e.versions.before.ok=false,e=>e.runResult.exit=1]){
+ for(const mutate of [e=>e.browser.pop(),e=>e.browser.splice(3,1),e=>e.browser.splice(2,1),e=>e.browser.splice(1,1),e=>e.events.pop(),e=>e.runResult.exit=1]){
   const e=evidence();mutate(e);const result=verify.scoreEvidence(e);assert.equal(result.status,'incomplete');assert.equal(result.pinEligible,false);
  }
 });
@@ -145,4 +145,11 @@ test('configuration problems in stderr or Claude warning events cannot recommend
  e=>e.events.push({type:'error',error:{message:'Failed to initialize configured MCP server'}}),
  e=>e.events.push({type:'system',subtype:'warning',message:'Future setting handling changed'})
  ]){const e=evidence();mutate(e);assert.equal(verify.scoreEvidence(e).status,'incomplete');assert.equal(verify.scoreEvidence(e).pinEligible,false);}
+});
+
+test('missing, changed or unfamiliar version metadata never decides required check success',()=>{
+ for(const versions of [
+  {before:{ok:false,value:null},after:{ok:false,value:null}},
+  {before:{ok:true,value:'2.1.325 (Claude Code)'},after:{ok:true,value:'3.0.0 (Claude Code)'}}
+ ]){const e=evidence();e.versions=versions;assert.equal(verify.scoreEvidence(e).status,'passed');}
 });

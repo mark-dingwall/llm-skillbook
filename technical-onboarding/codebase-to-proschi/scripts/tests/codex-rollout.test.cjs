@@ -64,3 +64,9 @@ test('recognizable plugin catalogue is detected without enumerating the plugin c
 test('removing unused top-level helpers does not grant capabilities or invalidate canonical execution',()=>{
  const r=records();r[1].payload.tools[0].tools=[{type:'custom',name:'exec'}];assert.deepEqual(inspect(r).issues,[]);
 });
+
+test('optional version observations cannot invalidate a session matched by thread and cwd',()=>{
+ const r=records();r[0].payload.cli_version='0.200.0';assert.deepEqual(inspect(r).issues,[]);
+ delete r[0].payload.cli_version;assert.deepEqual(inspect(r,{...expected,version:null}).issues,[]);
+ r[0].payload.cwd='/different';assert.ok(inspect(r).issues.some(x=>x.code==='session-metadata'));
+});

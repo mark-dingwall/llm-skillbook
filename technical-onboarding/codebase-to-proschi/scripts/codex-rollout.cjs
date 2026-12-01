@@ -53,7 +53,7 @@ function collectEvidence(text,{prompt,skillNames=[]}){
 function assessEvidence(e,expected){
  const issues=[];let programResult=null,copyMismatch=false;
  if(!e||e.format!==1||!['sessions','catalogues','calls','outputs','completions','contextFindings'].every(key=>Array.isArray(e[key])))return {issues:[issue('evidence-format','Unsupported copied rollout evidence')],copyMismatch:false,programResult:null};
- if(e.sessions.length!==1||e.sessions[0].id!==expected.threadId||e.sessions[0].cwd!==expected.cwd||'codex-cli '+e.sessions[0].cli_version!==expected.version)issues.push(issue('session-metadata','Rollout session/cwd/version did not match the launched run'));
+ if(e.sessions.length!==1||e.sessions[0].id!==expected.threadId||e.sessions[0].cwd!==expected.cwd)issues.push(issue('session-metadata','Rollout session/cwd did not match the launched run'));
  if(e.catalogues.length!==1)issues.push(issue('tool-catalogue','Expected exactly one top-level tool catalogue'));
  for(const catalogue of e.catalogues){
   if(!Array.isArray(catalogue.names))issues.push(issue('tool-catalogue','Malformed top-level catalogue'));
